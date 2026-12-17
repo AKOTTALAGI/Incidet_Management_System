@@ -1,5 +1,4 @@
 
-
 #Home Page
 @app.get("/")
 def root(request: Request):
@@ -20,32 +19,43 @@ def admin_login_page(request: Request):
 @app.get("/engineer/login")
 def engineer_login_page(request: Request):
     return render(request, 'auth.html', mode='login', role='engineer')
-=======
-
-from httpcore import Request
+===============
 
 
-@app.get("/users")
-def users_page(request: Request, page: int = 1):
-    u = admin(request)
-    rows, count, page, pages = pagination(
-        request,
-        "SELECT * FROM users ORDER BY id",
-        (),
-        page,
-    )
-    return render(request, "users.html", user=u, users=rows, count=count, page=page, pages=pages)
+#5. POST /admin/login 
 
-@app.post("/users/{id}/update") 
-def users_update(request: Request, id: int):
-    u = admin(request)
-    
+#Function: admin_password_login()  |  Explanation: Checks admin password and begins passkey enrollment. 
 
-@app.get("/configuration") 
-def configuration(request: Request): 
-    u=admin(request) 
-    return render(request,'configuration.html',user=u,sla=db('SELECT * FROM sla_configuration ORDER BY priority'),groups=db('SELECT * FROM groups ORDER BY name'))         
-=======
+@app.post("/admin/login") 
+def admin_password_login(...): 
+    return password_enrollment(request,'admin',identifier.strip(),password) 
+
+#6. POST /engineer/login 
+
+#Function: engineer_password_login()  |  Explanation: Checks engineer password and begins passkey enrollment. 
+
+@app.post("/engineer/login") 
+def engineer_password_login(...): 
+    return password_enrollment(request,'engineer',identifier.strip(),password) 
+
+#7. GET /register 
+
+#Function: register_page()  |  Explanation: Shows engineer registration form. 
+
+@app.get("/register") 
+def register_page(...): 
+    return render(request,'auth.html',mode='register') 
+
+#8. GET /register/passkey 
+
+#Function: register_passkey_page()  |  Explanation: Shows passkey enrollment after registration. 
+
+@app.get("/register/passkey") 
+def register_passkey_page(...): 
+    uid=request.session.get('passkey_enrollment_uid') 
+    # Validate active user; render auth.html in enroll mode
+==============
+
 #9. POST /register 
 
 Function: register()  |  Explanation: Validates details, hashes password and inserts engineer. 
@@ -133,6 +143,28 @@ def export(...):
 @app.get("/chatbot") 
 def chatbot(...): 
     return render(request,'chatbot.html',user=current(request),faq=list(CHAT_FAQ.items()),insights=INSIGHTS    
+=================
 
 
 
+@app.get("/users")
+def users_page(request: Request, page: int = 1):
+    u = admin(request)
+    rows, count, page, pages = pagination(
+        request,
+        "SELECT * FROM users ORDER BY id",
+        (),
+        page,
+    )
+    return render(request, "users.html", user=u, users=rows, count=count, page=page, pages=pages)
+
+@app.post("/users/{id}/update") 
+def users_update(request: Request, id: int):
+    u = admin(request)
+    
+
+@app.get("/configuration") 
+def configuration(request: Request): 
+    u=admin(request) 
+    return render(request,'configuration.html',user=u,sla=db('SELECT * FROM sla_configuration ORDER BY priority'),groups=db('SELECT * FROM groups ORDER BY name'))         
+=======
