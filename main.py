@@ -2,9 +2,13 @@
 def notifications(request:Request):
     u=current(request);db("INSERT INTO notifications(user_id,incident_id,message) SELECT i.assigned_to,i.id,'SLA deadline approaching for INC'||LPAD(i.id::text,4,'0') FROM incidents i WHERE i.assigned_to=%s AND i.status IN ('Open','In Progress') AND i.sla_due_at BETWEEN NOW() AND NOW()+INTERVAL '1 hour' AND NOT EXISTS(SELECT 1 FROM notifications n WHERE n.user_id=i.assigned_to AND n.incident_id=i.id AND n.message LIKE 'SLA deadline approaching%%')",(u['id'],),write=True);rows=db('SELECT * FROM notifications WHERE user_id=%s ORDER BY created_at DESC LIMIT 100',(u['id'],))
     return render(request,'notifications.html',user=u,rows=rows)
+
+
 @app.post('/notifications/read')
 def mark_read(request:Request):
     u=current(request);db('UPDATE notifications SET is_read=TRUE WHERE user_id=%s',(u['id'],),write=True);return redirect('/notifications')
+
+    
 @app.get('/search')
 def global_search(request:Request,q:str=''):
     u=current(request);term='%'+q[:100]+'%';where,args=scope(u)
