@@ -1,4 +1,5 @@
 
+
 #Home Page
 @app.get("/")
 def root(request: Request):
@@ -80,7 +81,35 @@ Function: passkey_login_options()  |  Explanation: Creates challenge for enrolle
 @app.post("/api/passkeys/login/options") 
 def passkey_login_options(...): 
     options=generate_authentication_options(rp_id=WEBAUTHN_RP_ID,allow_credentials=credentials,user_verification=UserVerificationRequirement.REQUIRED) 
+==============================
 
+
+# 13. POST /api/passkeys/login/verify
+@app.post("/api/passkeys/login/verify") 
+def passkey_login_verify(...): 
+    verified=verify_authentication_response(credential=credential,expected_challenge=challenge,expected_rp_id=WEBAUTHN_RP_ID,expected_origin=WEBAUTHN_ORIGIN,credential_public_key=bytes(row['public_key']),credential_current_sign_count=row['sign_count'],require_user_verification=True) 
+
+# 14. GET /logout 
+@app.get("/logout") 
+def logout(...): 
+    request.session.clear() 
+    return redirect('/login') 
+
+# 15. GET /dashboard 
+@app.get("/dashboard") 
+def dashboard(...): 
+    u=current(request) 
+    where,args=scope(u) 
+    # Query incidents for selected 7/30/90 days 
+    return render(request,'dashboard.html',user=u,stats=stats,recent=recent,...)
+
+# 16. GET /incidents 
+@app.get("/incidents") 
+def incidents(...): 
+    u=current(request) 
+    where,args=scope(u) 
+    rows,count,page,pages=pagination(request,BASE+where+' ORDER BY i.created_at DESC',args,page) 
+=============================
 
 
 
@@ -104,5 +133,6 @@ def export(...):
 @app.get("/chatbot") 
 def chatbot(...): 
     return render(request,'chatbot.html',user=current(request),faq=list(CHAT_FAQ.items()),insights=INSIGHTS    
+
 
 
